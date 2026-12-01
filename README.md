@@ -133,7 +133,9 @@ By split (no root-cause node shared across splits):
 ### Runbook retrieval (Phase 2)
 
 Recall@k / MRR per retrieval mode, on queries built from test-split incidents' real
-(non-noise) alarm evidence against the known-correct runbook:
+(non-noise) alarm evidence against the known-correct runbook. `hybrid` is BM25 + dense
+fused via reciprocal rank fusion — shown directly against each single-signal baseline
+(`bm25` alone, `dense` alone), not in isolation:
 
 | Mode | N queries | MRR | Recall@1 | Recall@3 | Recall@5 |
 |---|---|---|---|---|---|
@@ -152,6 +154,20 @@ Full LangGraph pipeline, custom ground-truth metrics on the test split:
 | gemini-3.5-flash-lite | 40 | 95.0% | 97.5% | 100.0% | 100.0% | 91.3% | 51.7s | 104.2s |
 
 _Latency includes free-tier rate-limit backoff baked into the measurement — not representative of raw inference speed. Cost figures (not shown in this table; see the raw results files) are hypothetical, computed at the model's published paid-tier rate; actual spend on the free tier was $0._
+
+
+#### Baseline: root-node localization vs. a simple topology heuristic
+
+Root-node exact match of 100% is suspicious on its own — here it is against the
+simplest topology-aware rule that doesn't use the LLM, alarm correlation, or
+retrieval at all:
+
+| Condition | N | Root-node exact | Root-node 1-hop |
+|---|---|---|---|
+| Full system | 40 | 100.0% | 100.0% |
+| Baseline: most-upstream-alarming-node heuristic (no LLM, no correlation) | 40 | 45.0% | 67.5% |
+
+_Baseline: Topology-only baseline, zero LLM calls: among every node raising an alarm in the incident window (including background noise, same raw input the full pipeline sees), predicts the one with the fewest hops from a core node. No alarm correlation, no diagnostician, no retrieval. Same test-split sample (seed, --limit) as the full-system eval above, for a direct comparison._
 
 
 #### Ablation: graph tools on vs. off

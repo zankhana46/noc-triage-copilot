@@ -1,0 +1,7 @@
+{
+  "heuristic": "most_upstream_alarming_node",
+  "description": "Topology-only baseline, zero LLM calls: among every node raising an alarm in the incident window (including background noise, same raw input the full pipeline sees), predicts the one with the fewest hops from a core node. No alarm correlation, no diagnostician, no retrieval.",
+  "n_incidents": 40,
+  "root_node_exact_match": 0.45,
+  "root_node_within_one_hop": 0.675
+}

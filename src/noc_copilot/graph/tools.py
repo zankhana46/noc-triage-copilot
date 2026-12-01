@@ -97,10 +97,11 @@ def _ancestor_ids_including_self(driver: Driver, node_id: str) -> set[str]:
         return {r["id"] for r in result}
 
 
-def _depth_from_core(driver: Driver, node_id: str) -> int:
+def depth_from_core(driver: Driver, node_id: str) -> int:
     """Hop count from the nearest core element; 0 if the node is itself a
     core element. Used to pick the *lowest* (most specific) common
-    ancestor among several candidates."""
+    ancestor among several candidates, and reused by the topology-only
+    baseline heuristic in scripts/03c_baseline_eval.py."""
     with driver.session() as session:
         record = session.execute_read(
             lambda tx: tx.run(
@@ -127,7 +128,7 @@ def find_common_ancestor(driver: Driver, node_ids: list[str]) -> dict | None:
     common = set.intersection(*ancestor_sets)
     if not common:
         return None
-    depths = {cid: _depth_from_core(driver, cid) for cid in common}
+    depths = {cid: depth_from_core(driver, cid) for cid in common}
     lca_id = max(depths, key=lambda cid: depths[cid])
     return get_node(driver, lca_id)
 
